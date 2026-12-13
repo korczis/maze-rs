@@ -1,0 +1,8 @@
+{
+  "name": "maze-rs-production-check",
+  "private": true,
+  "type": "module",
+  "description": "The production check of the published maze page (site.mjs), run by pages.yml after each deploy",
+  "scripts": { "check": "node site.mjs" },
+  "devDependencies": { "playwright": "1.65.1" }
+}

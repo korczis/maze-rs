@@ -1,0 +1,75 @@
+# Publishes html/ to the gh-pages branch, which GitHub Pages serves (legacy source), and then checks
+# production in a real browser. Every push to master publishes; nothing is published by hand.
+#   publish              copies html/ with revision.txt, the commit it was built from
+#   Verify production    waits until production serves that commit, then runs
+#                        test/production/site.mjs against it in Chromium
+name: pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      page_url: ${{ steps.url.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: stage html/ with the served commit
+        run: |
+          mkdir _site
+          cp -R html/. _site/
+          touch _site/.nojekyll
+          echo "$GITHUB_SHA" > _site/revision.txt
+      - name: push gh-pages
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "deploy html ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+      - id: url
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "page_url=$(gh api "repos/${{ github.repository }}/pages" --jq .html_url)" >> "$GITHUB_OUTPUT"
+
+  verify:
+    name: Verify production
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: wait until production serves this commit
+        env:
+          URL: ${{ needs.publish.outputs.page_url }}
+        run: |
+          for i in $(seq 1 60); do
+            served=$(curl -fsS "${URL%/}/revision.txt?try=$i" || true)
+            [ "$served" = "$GITHUB_SHA" ] && exit 0
+            echo "serves '${served:-nothing}', waiting for $GITHUB_SHA"; sleep 10
+          done
+          exit 1
+      - name: maze page in Chromium
+        working-directory: test/production
+        env:
+          URL: ${{ needs.publish.outputs.page_url }}
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node site.mjs "$URL"
