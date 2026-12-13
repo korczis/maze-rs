@@ -3,7 +3,12 @@ Maze for Programmers (Rust)
 
 ## Status
 
-[![Build Status](https://travis-ci.org/korczis/maze-rs.svg?branch=master)](https://travis-ci.org/korczis/maze-rs)
+[![pages](https://github.com/korczis/maze-rs/actions/workflows/pages.yml/badge.svg)](https://github.com/korczis/maze-rs/actions/workflows/pages.yml)
+
+The maze viewer in `html/` is live at https://korczis.github.io/maze-rs/. Every push to `master`
+publishes it (`.github/workflows/pages.yml`, with `revision.txt` naming the commit served), and the
+**Verify production** job then opens it in Chromium (`test/production/site.mjs`): the maze must be
+defined and drawn on the canvas, with no console error.
 
 ## Prerequisites
 

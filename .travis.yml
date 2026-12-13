@@ -1,8 +1,0 @@
-language: rust
-rust:
-  - nightly-2016-11-06
-
-script:
-  - cargo build --verbose
-  - cargo test --verbose
-  - cargo bench
