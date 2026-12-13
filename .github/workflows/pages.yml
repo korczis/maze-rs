@@ -49,17 +49,20 @@ jobs:
     name: Verify production
     needs: publish
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # The push above only queues GitHub's own Pages build (pages-build-deployment), which waits
+      # for a runner like any job: on 2026-12-13 it started 10 to 40 minutes after the push, so a
+      # 10-minute wait failed without ever reaching the site. Wait up to 30 minutes.
       - name: wait until production serves this commit
         env:
           URL: ${{ needs.publish.outputs.page_url }}
         run: |
-          for i in $(seq 1 60); do
+          for i in $(seq 1 180); do
             served=$(curl -fsS "${URL%/}/revision.txt?try=$i" || true)
             [ "$served" = "$GITHUB_SHA" ] && exit 0
             echo "serves '${served:-nothing}', waiting for $GITHUB_SHA"; sleep 10
