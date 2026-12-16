@@ -4,6 +4,7 @@ use clap::{ArgAction, Parser, ValueEnum};
 
 use maze::distance;
 use maze::generator::{rng_from_seed, Algorithm};
+use maze::logger;
 use maze::types::cell::BaseCell;
 use maze::types::grid::Grid;
 use maze::web;
@@ -92,20 +93,7 @@ fn parse_dimension(s: &str) -> Result<usize, String> {
 fn main() {
     let args = Args::parse();
 
-    let mut logger = env_logger::Builder::from_default_env();
-    match args.verbose {
-        0 => {}
-        1 => {
-            logger.filter_level(log::LevelFilter::Warn);
-        }
-        2 => {
-            logger.filter_level(log::LevelFilter::Info);
-        }
-        _ => {
-            logger.filter_level(log::LevelFilter::Debug);
-        }
-    }
-    logger.init();
+    logger::init(args.verbose);
 
     if args.rest {
         web::start_web(args.rest_port);

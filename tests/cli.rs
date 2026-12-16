@@ -110,6 +110,30 @@ fn shows_the_solution_both_ways() {
 }
 
 #[test]
+fn log_lines_carry_a_timestamp_and_the_seed() {
+    let out = maze(&["-vv", "-x", "2", "-y", "2", "--seed", "5"]);
+    assert!(out.status.success());
+    let stderr = String::from_utf8(out.stderr).unwrap();
+    let line = stderr.lines().next().expect("-vv logs at info level");
+    // [2026-12-16T20:18:07.123Z INFO  maze] Generating maze using ...
+    let (stamp, rest) = line.strip_prefix('[').unwrap().split_once(' ').unwrap();
+    assert_eq!(
+        (stamp.len(), &stamp[4..5], &stamp[10..11]),
+        (24, "-", "T"),
+        "{line}"
+    );
+    assert!(stamp.ends_with('Z'), "{line}");
+    assert!(rest.starts_with("INFO  maze] Generating maze"), "{line}");
+    assert!(rest.ends_with("seed 5"), "{line}");
+
+    let quiet = maze(&["-x", "2", "-y", "2"]);
+    assert!(
+        quiet.stderr.is_empty(),
+        "without -v nothing below error is logged"
+    );
+}
+
+#[test]
 fn refuses_invalid_input() {
     for args in [
         &["-x", "0"][..],
