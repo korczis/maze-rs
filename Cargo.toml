@@ -30,6 +30,11 @@ name = "maze"
 doc = false
 path = "src/main.rs"
 
+[[bin]]
+name = "maze-server"
+doc = false
+path = "src/bin/maze-server.rs"
+
 [profile.release]
 opt-level = 3
 debug = false

@@ -1,3 +1,4 @@
+use std::net::{Ipv4Addr, SocketAddr};
 use std::process::exit;
 
 use clap::{ArgAction, Parser, ValueEnum};
@@ -63,7 +64,7 @@ struct Args {
     #[arg(short, long, action = ArgAction::Count)]
     verbose: u8,
 
-    /// Run REST Server
+    /// Run the REST server (the same as the maze-server binary, on all interfaces)
     #[arg(short, long)]
     rest: bool,
 
@@ -96,8 +97,16 @@ fn main() {
     logger::init(args.verbose);
 
     if args.rest {
-        web::start_web(args.rest_port);
-        exit(0);
+        // The same server as the maze-server binary, on all interfaces.
+        let addr = SocketAddr::from((Ipv4Addr::UNSPECIFIED, args.rest_port));
+        if let Err(e) = web::run(addr) {
+            eprintln!(
+                "Cannot run the REST interface on port {}: {e}",
+                args.rest_port
+            );
+            exit(1);
+        }
+        return;
     }
 
     let seed = args.seed.unwrap_or_else(rand::random);
