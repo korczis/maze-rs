@@ -1,5 +1,3 @@
-// use std::collections::HashMap;
-
 pub trait Cell {
     fn new(x: usize, y: usize) -> Self;
     fn to_string(&self) -> String;
@@ -7,20 +5,17 @@ pub trait Cell {
     fn y(&self) -> usize;
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BaseCell {
     x: usize,
-    y: usize
+    y: usize,
 }
 
-const EMPTY_CELL: &'static str = "   ";
+const EMPTY_CELL: &str = "   ";
 
 impl Cell for BaseCell {
     fn new(x: usize, y: usize) -> BaseCell {
-        BaseCell {
-            x: x,
-            y: y
-        }
+        BaseCell { x, y }
     }
 
     fn to_string(&self) -> String {
@@ -33,5 +28,17 @@ impl Cell for BaseCell {
 
     fn y(&self) -> usize {
         self.y
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn base_cell_keeps_its_coordinates_and_renders_empty() {
+        let cell = BaseCell::new(3, 4);
+        assert_eq!((cell.x(), cell.y()), (3, 4));
+        assert_eq!(Cell::to_string(&cell), "   ");
     }
 }
