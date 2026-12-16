@@ -4,51 +4,171 @@ Maze for Programmers (Rust)
 ## Status
 
 [![pages](https://github.com/korczis/maze-rs/actions/workflows/pages.yml/badge.svg)](https://github.com/korczis/maze-rs/actions/workflows/pages.yml)
+[![rust](https://github.com/korczis/maze-rs/actions/workflows/rust.yml/badge.svg)](https://github.com/korczis/maze-rs/actions/workflows/rust.yml)
 
 The maze viewer in `html/` is live at https://korczis.github.io/maze-rs/. Every push to `master`
 publishes it (`.github/workflows/pages.yml`, with `revision.txt` naming the commit served), and the
 **Verify production** job then opens it in Chromium (`test/production/site.mjs`): the maze must be
 defined and drawn on the canvas, with no console error.
 
+The crate is built, tested and linted on every pull request and every push to `master`
+(`.github/workflows/rust.yml`: `cargo build`, `cargo test`, `cargo clippy -- -D warnings` and
+`cargo fmt --check`, on the toolchain pinned in `rust-toolchain.toml`).
+
 ## Prerequisites
 
-- [rust](https://www.rust-lang.org/en-US/)
+- [Rust](https://www.rust-lang.org/) 1.88 or newer; `rust-toolchain.toml` pins 1.90.0, which
+  rustup installs on first use.
+
+## Build and test
+
+```
+$ cargo build --release      # target/release/maze and target/release/maze-server
+$ cargo test                 # unit tests, the CLI and the REST server as processes
+$ cargo clippy --all-targets -- -D warnings
+$ cargo fmt --check
+```
+
+The tests check that every algorithm carves a perfect maze (every cell reachable, cells - 1
+passages) on every grid shape, that a seed always gives the same maze, the ASCII, JSON and PNG
+output, the log format, every REST route and error, and the code blocks of this README that
+start with `$ maze`: each must print exactly what the block shows.
 
 ## Usage
 
 ```
-$ ./target/debug/maze -h
-Maze Generator 0.1.2
-Tomas Korcak <korczis@gmail.com>
+$ maze --help
+Maze Generator
 
-USAGE:
-    maze [FLAGS] [OPTIONS]
+Usage: maze [OPTIONS]
 
-FLAGS:
-    -h, --help       Prints help information
-    -r, --rest       Run REST Server
-    -V, --version    Prints version information
-    -v, --verbose    Verbose mode
-
-OPTIONS:
-    -a, --algorithm <algorithm>      Algorithm to use [default: aldous-broder]  [values:
-                                     aldous-broder, binary, sidewinder]
-    -c, --cell-size <cell-size>      Size of Cell [default: 80]
-        --color-cell <color-cell>    Color of Cell [default: #fff]
-        --color-wall <color-wall>    Color of Wall [default: #000]
-    -f, --format <format>            Output format to use [default: ascii]  [values: ascii, json,
-                                     png]
-    -y, --height <height>            Height of Maze [default: 5]
-    -p, --rest-port <rest-port>      REST Port [default: 5000]
-    -w, --wall-size <wall-size>      Size of Wall [default: 20]
-    -x, --width <width>              Width of Maze [default: 5]
+Options:
+  -a, --algorithm <ALGORITHM>    Algorithm to use [default: aldous-broder] [possible values: aldous-broder, binary, sidewinder, wilson]
+  -c, --cell-size <CELL_SIZE>    Size of Cell [default: 80]
+      --color-cell <COLOR_CELL>  Color of Cell [default: #fff]
+      --color-wall <COLOR_WALL>  Color of Wall [default: #000]
+  -w, --wall-size <WALL_SIZE>    Size of Wall [default: 20]
+  -f, --format <FORMAT>          Output format to use [default: ascii] [possible values: ascii, json, png]
+  -y, --height <HEIGHT>          Height of Maze [default: 5]
+  -x, --width <WIDTH>            Width of Maze [default: 5]
+      --seed <SEED>              Seed of the random generator: the same seed, algorithm and size give the same maze [default: random]
+  -v, --verbose...               Verbose mode (-v warn, -vv info, -vvv debug)
+  -r, --rest                     Run the REST server (the same as the maze-server binary, on all interfaces)
+  -s, --solution                 Show solution
+  -p, --rest-port <REST_PORT>    REST Port [default: 5000]
+  -h, --help                     Print help
+  -V, --version                  Print version
 ```
 
-## Generator Algoritms
+Invalid input (a size of 0, an unknown colour, algorithm or format) is refused with a message
+and a non-zero exit. `-f png` writes `output.png` in the current directory.
+
+### Seed
+
+Without `--seed` every run draws a random seed. With it, the same seed, algorithm and size
+always give the same maze, in every format and on every platform (the generator is ChaCha8):
+
+```
+$ maze -x 20 -y 10 --seed 2016
++---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+|   |                               |       |   |       |       |               |
++   +---+   +   +   +---+   +---+   +---+   +   +   +   +   +---+---+---+   +   +
+|           |   |       |       |               |   |   |                   |   |
++   +---+---+---+---+---+   +---+---+   +---+---+---+   +   +   +---+---+---+---+
+|   |               |               |   |           |   |   |       |           |
++   +   +---+   +   +   +---+   +---+---+   +---+   +   +---+---+   +   +   +---+
+|   |   |       |   |   |       |           |               |   |       |       |
++   +---+   +   +---+---+---+   +   +---+---+---+---+   +   +   +   +---+---+   +
+|           |   |   |                       |           |   |               |   |
++---+---+   +---+   +---+---+---+---+---+---+---+   +---+---+---+---+---+   +   +
+|           |           |   |       |               |       |   |   |   |   |   |
++   +---+   +---+   +---+   +   +---+   +---+   +---+---+   +   +   +   +---+   +
+|   |   |   |   |   |           |   |   |       |       |   |                   |
++---+   +---+   +   +   +---+---+   +   +---+---+   +---+   +   +---+   +   +---+
+|       |           |               |                           |       |       |
++   +---+   +   +---+---+---+   +   +   +---+   +---+   +---+   +   +---+---+---+
+|       |   |           |       |   |       |   |   |       |   |               |
++---+   +---+---+   +   +---+   +---+---+---+---+   +---+   +   +   +---+   +---+
+|                   |                                       |   |   |           |
++---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
+```
+
+```
+$ maze -a binary -x 2 -y 2 --seed 42 -f json
+{"links":[[[0,0],[1,0]],[[0,1],[1,1]],[[1,0],[0,0]],[[1,0],[1,1]],[[1,1],[0,1]],[[1,1],[1,0]]],"x":2,"y":2}
+```
+
+The seed of a run without `--seed` is logged at info level (`-vv`), so any maze can be
+reproduced.
+
+### Logging
+
+Log lines go to stderr, each with a UTC timestamp to the millisecond, the level and the module:
+
+```
+[2026-12-16T20:26:09.097Z INFO  maze] Generating maze using the aldous-broder algorithm, seed 15747650480756406741
+```
+
+`-v`, `-vv` and `-vvv` select warn, info and debug for every module; without `-v`, `RUST_LOG`
+decides as in [env_logger](https://docs.rs/env_logger) (errors only when it is unset).
+
+## REST interface
+
+`maze-server` serves the API on its own; `maze --rest [--rest-port <port>]` runs the same server
+on all interfaces.
+
+```
+$ maze-server --help
+Maze Generator REST server
+
+Usage: maze-server [OPTIONS]
+
+Options:
+  -b, --bind <BIND>  Address to listen on [default: all interfaces]
+  -p, --port <PORT>  Port to listen on; 0 picks a free one [default: 5000]
+  -v, --verbose...   Verbose mode (-v warn, -vv info, -vvv debug)
+  -h, --help         Print help
+  -V, --version      Print version
+```
+
+It prints `Listening on http://<address>:<port>` when it is ready.
+
+| Method and path       | Answer                                                                 |
+|-----------------------|------------------------------------------------------------------------|
+| `GET /`               | `count` ASCII mazes as `text/plain`, each followed by an empty line    |
+| `GET /api/maze`       | one maze as JSON: `algorithm`, `seed`, `x`, `y` and `links`            |
+| `GET /api/algorithms` | `{"algorithms": ["aldous-broder", "binary", "sidewinder", "wilson"]}` |
+
+| Query parameter | Values                                            | Default         |
+|-----------------|---------------------------------------------------|-----------------|
+| `width`         | 1 to 1000                                         | 5               |
+| `height`        | 1 to 1000                                         | 5               |
+| `algorithm`     | `aldous-broder`, `binary`, `sidewinder`, `wilson` | `aldous-broder` |
+| `seed`          | any `u64`                                         | random          |
+| `count`         | 1 to 100, `/` only                                | 1               |
+
+A request asks for at most 1,000,000 cells (width x height x count). `/` keeps its original
+leniency: a value that does not parse falls back to its default. `/api/maze` refuses it with
+`400` and `{"error": "..."}`; a size out of range is `400` on both. Unknown paths answer `404`
+and methods other than `GET` answer `405`, both with a JSON error. Every maze answer carries the
+headers `x-maze-seed` (the seed used, so a random maze can be fetched again) and `x-time-sec`
+(the generation time).
+
+```
+$ curl 'http://localhost:5000/api/maze?algorithm=binary&width=2&height=2&seed=42'
+{"algorithm":"binary","links":[[[0,0],[1,0]],[[0,1],[1,1]],[[1,0],[0,0]],[[1,0],[1,1]],[[1,1],[0,1]],[[1,1],[1,0]]],"seed":42,"x":2,"y":2}
+```
+
+`links` lists every passage once in each direction, `[[x1, y1], [x2, y2]]`, in coordinate
+order; `x` is the width and `y` the height. The CLI's `-f json` prints the same object without
+`algorithm` and `seed`.
+
+## Generator Algorithms
 
 - [x] [Aldous-Broder](http://weblog.jamisbuck.org/2011/1/17/maze-generation-aldous-broder-algorithm)
 - [x] Binary
 - [x] [Sidewinder](http://weblog.jamisbuck.org/2011/2/3/maze-generation-sidewinder-algorithm)
+- [x] [Wilson](http://weblog.jamisbuck.org/2011/1/20/maze-generation-wilson-s-algorithm)
 
 ## Output Formats
 
@@ -58,105 +178,16 @@ OPTIONS:
 
 ## Benchmark
 
-### Low-Level Benchmark
+A 1000 x 1000 maze per algorithm, release build, `--seed 1`, output to `/dev/null`, measured on
+2026-12-16 on an Apple M5 Pro:
 
 ```
-$ cd dev/maze-rs/
-tomaskorcak@kx-mac ~/dev/maze-rs$ cargo bench
-    Finished release [optimized] target(s) in 0.0 secs
-     Running target/release/deps/maze-0b23e703e6e9e01c
-
-running 6 tests
-test generator::aldous_broder::tests::bench_generate_100x100 ... bench:  61,610,364 ns/iter (+/- 24,858,439)
-test generator::aldous_broder::tests::bench_generate_10x10   ... bench:     214,587 ns/iter (+/- 59,722)
-test generator::binary::tests::bench_generate_100x100        ... bench:   5,123,808 ns/iter (+/- 976,614)
-test generator::binary::tests::bench_generate_10x10          ... bench:      38,307 ns/iter (+/- 10,100)
-test generator::sidewinder::tests::bench_generate_100x100    ... bench:   5,063,132 ns/iter (+/- 1,187,545)
-test generator::sidewinder::tests::bench_generate_10x10      ... bench:      38,009 ns/iter (+/- 9,281)
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 6 measured
-
-     Running target/release/maze-1018e5569854def3
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured
+$ time ./target/release/maze -a <algorithm> -x 1000 -y 1000 --seed 1 > /dev/null
 ```
 
-### Aldous-Broder
-
-```
-$ time ./target/release/maze -a aldous-broder -x 1000 -y 1000 > maze.txt
-
-real	0m16.928s
-user	0m13.188s
-sys	0m3.555s
-```
-
-### Binary
-
-```
-$ time ./target/release/maze -a binary -x 1000 -y 1000 > maze.txt
-
-real	0m1.804s
-user	0m1.476s
-sys	0m0.268s
-```
-
-### Sidewinder
-
-```
-$ time ./target/release/maze -a sidewinder -x 1000 -y 1000 > maze.txt
-
-real	0m1.953s
-user	0m1.539s
-sys	0m0.299s
-```
-
-## Example
-
-```
-$ ./target/debug/maze -x 20 -y 20
-
-+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
-|   |       |   |   |           |               |   |                   |       |
-+   +---+   +   +   +   +---+   +   +   +   +   +   +---+---+---+---+   +---+   +
-|           |               |       |   |   |   |               |       |       |
-+---+---+   +---+   +---+   +---+---+---+   +   +---+   +   +---+   +---+---+   +
-|   |       |   |   |   |       |           |   |       |           |           |
-+   +   +   +   +   +   +---+   +---+---+   +---+   +   +   +---+   +   +---+   +
-|   |   |   |       |   |       |   |   |   |       |   |   |   |           |   |
-+   +   +---+   +---+   +   +---+   +   +---+---+---+   +   +   +---+---+   +---+
-|                   |           |       |               |   |   |       |       |
-+---+---+---+---+   +---+   +   +---+   +   +   +---+   +   +   +---+   +   +   +
-|                       |   |               |       |   |               |   |   |
-+   +   +---+   +   +---+---+---+---+---+---+---+   +   +---+   +   +---+   +---+
-|   |   |       |   |                   |   |   |   |   |       |       |       |
-+   +   +---+---+   +   +---+---+   +   +   +   +   +---+---+   +---+---+---+---+
-|   |           |       |   |       |   |                   |       |   |   |   |
-+---+---+   +---+---+---+   +---+   +---+---+   +   +   +---+   +   +   +   +   +
-|                   |   |       |           |   |   |   |   |   |       |       |
-+   +---+   +   +   +   +---+   +---+---+---+---+   +   +   +---+   +---+---+   +
-|   |       |   |       |   |           |       |   |   |       |           |   |
-+   +---+---+---+   +   +   +---+   +---+---+   +---+---+   +---+---+   +---+   +
-|   |   |   |       |                   |               |       |   |       |   |
-+---+   +   +   +   +---+---+   +   +---+   +---+   +   +---+   +   +---+   +   +
-|       |   |   |   |       |   |           |   |   |           |   |           |
-+---+   +   +---+---+   +---+   +   +---+   +   +---+---+---+   +   +   +---+---+
-|                               |       |   |   |   |           |   |           |
-+   +---+   +   +---+---+   +---+   +---+---+   +   +   +---+   +   +---+   +   +
-|   |       |   |   |       |   |       |   |       |   |   |       |   |   |   |
-+---+---+   +---+   +   +   +   +   +   +   +---+   +---+   +   +   +   +---+---+
-|       |   |           |       |   |           |   |           |       |       |
-+---+   +---+   +---+---+---+   +---+---+   +   +   +   +   +---+---+   +---+   +
-|   |   |       |                   |       |   |       |       |   |           |
-+   +   +---+---+   +---+   +---+---+---+   +   +---+---+---+   +   +---+---+   +
-|       |   |   |   |                   |   |   |   |           |   |   |       |
-+   +---+   +   +   +   +---+---+   +---+   +   +   +---+---+   +   +   +---+   +
-|           |       |   |       |   |       |   |       |   |           |   |   |
-+   +---+---+   +---+---+   +   +   +---+---+---+   +   +   +   +   +   +   +   +
-|               |           |           |   |       |   |       |   |       |   |
-+   +---+   +---+---+   +---+---+---+---+   +   +---+---+   +---+---+   +   +   +
-|   |       |           |                                   |           |   |   |
-+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+---+
-```
+| Algorithm     | real   |
+|---------------|--------|
+| aldous-broder | 6.11 s |
+| binary        | 0.60 s |
+| sidewinder    | 0.61 s |
+| wilson        | 1.25 s |
