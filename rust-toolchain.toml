@@ -1,0 +1,5 @@
+# The one Rust toolchain pin, read by rustup locally and by the rust workflow in CI.
+[toolchain]
+channel = "1.90.0"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
