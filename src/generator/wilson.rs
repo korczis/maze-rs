@@ -1,9 +1,11 @@
 //! Wilson's algorithm: loop-erased random walks from unvisited cells until they hit the maze.
 //!
 //! The walk records the last exit from every cell it passes; following those exits from the
-//! start of the walk yields the walk with its loops erased.
+//! start of the walk yields the walk with its loops erased. Walks start from the cells in one
+//! shuffled order, skipping cells already in the maze: any order of starts carves a uniform
+//! spanning tree, and one pass keeps the choice of starts linear in the number of cells.
 
-use rand::seq::IndexedRandom;
+use rand::seq::{IndexedRandom, SliceRandom};
 use rand::Rng;
 
 use crate::types::cell::Cell;
@@ -16,17 +18,15 @@ where
 {
     let mut in_maze = vec![vec![false; grid.y()]; grid.x()];
     let mut exit: Vec<Vec<Coord>> = vec![vec![(0, 0); grid.y()]; grid.x()];
-    let mut unvisited: Vec<Coord> = (0..grid.x())
+    let mut order: Vec<Coord> = (0..grid.x())
         .flat_map(|x| (0..grid.y()).map(move |y| (x, y)))
         .collect();
+    order.shuffle(rng);
 
-    let &(fx, fy) = unvisited
-        .choose(rng)
-        .expect("a grid holds at least one cell");
+    let (fx, fy) = order[0];
     in_maze[fx][fy] = true;
-    unvisited.retain(|&(x, y)| !in_maze[x][y]);
 
-    while let Some(&start) = unvisited.choose(rng) {
+    for &start in &order[1..] {
         let mut current = start;
         while !in_maze[current.0][current.1] {
             let neighbors = grid.neighbors_indices(current.0, current.1);
@@ -44,8 +44,6 @@ where
             in_maze[cell.0][cell.1] = true;
             cell = next;
         }
-
-        unvisited.retain(|&(x, y)| !in_maze[x][y]);
     }
 }
 
