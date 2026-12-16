@@ -1,49 +1,42 @@
-extern crate rand;
+//! Binary tree: every cell links east or south, chosen at random.
 
-use rand::Rng;
+use rand::seq::IndexedRandom;
 
-use super::super::types::cell::Cell;
-use super::super::types::grid::Grid;
+use crate::types::cell::Cell;
+use crate::types::grid::Grid;
 
 pub fn generate<T>(grid: &mut Grid<T>)
-    where T: Cell + Clone
+where
+    T: Cell + Clone,
 {
+    let mut rng = rand::rng();
     grid.visit(|grid, cell| {
-        let mut cells: Vec<T> = Vec::new();
+        let mut cells: Vec<T> = Vec::with_capacity(2);
 
-        if cell.x() < (grid.x() - 1) {
+        if cell.x() + 1 < grid.x() {
             cells.push(grid[cell.x() + 1][cell.y()].clone());
         }
 
-        if cell.y() < (grid.y() - 1) {
+        if cell.y() + 1 < grid.y() {
             cells.push(grid[cell.x()][cell.y() + 1].clone());
         }
 
-        if cells.len() > 0 {
-            grid.link(cell, rand::thread_rng().choose(&cells).unwrap());
+        if let Some(other) = cells.choose(&mut rng) {
+            grid.link(cell, other);
         }
     });
 }
 
 #[cfg(test)]
 mod tests {
-    use super::super::super::types::cell::*;
-    use super::super::super::types::grid::Grid;
-    use test::Bencher;
+    use crate::generator::tests::assert_perfect;
+    use crate::types::cell::BaseCell;
+    use crate::types::grid::Grid;
 
-    #[bench]
-    fn bench_generate_10x10(b: &mut Bencher) {
-        b.iter(|| {
-            let mut grid: Grid<BaseCell> = Grid::new(10, 10);
-            super::generate(&mut grid);
-        });
-    }
-
-    #[bench]
-    fn bench_generate_100x100(b: &mut Bencher) {
-        b.iter(|| {
-            let mut grid: Grid<BaseCell> = Grid::new(100, 100);
-            super::generate(&mut grid);
-        });
+    #[test]
+    fn carves_a_perfect_maze() {
+        let mut grid: Grid<BaseCell> = Grid::new(10, 8);
+        super::generate(&mut grid);
+        assert_perfect(&grid);
     }
 }

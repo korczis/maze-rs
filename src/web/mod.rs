@@ -1,81 +1,47 @@
-extern crate iron;
-extern crate router;
-extern crate time;
-extern crate urlencoded;
+use std::net::{Ipv4Addr, SocketAddr};
+use std::time::Instant;
 
-use hyper::header::Headers;
-use iron::prelude::*;
-use iron::status;
-use router::Router;
-use time::PreciseTime;
-use urlencoded::UrlEncodedQuery;
+use tiny_http::{Header, Response, Server};
 
-use super::types::cell::BaseCell;
-use super::types::grid::Grid;
+use crate::types::cell::BaseCell;
+use crate::types::grid::Grid;
 
-pub fn start_web<'a>(port: u16) {
+fn query_value(url: &str, key: &str) -> Option<usize> {
+    let (_, query) = url.split_once('?')?;
+    query
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find(|(k, _)| *k == key)
+        .and_then(|(_, v)| v.parse().ok())
+}
+
+pub fn start_web(port: u16) {
+    let server = match Server::http(SocketAddr::from((Ipv4Addr::UNSPECIFIED, port))) {
+        Ok(server) => server,
+        Err(e) => {
+            println!("{:?}", e);
+            return;
+        }
+    };
     println!("Starting REST Interface on port {}.", port);
 
-    let mut router = Router::new();
-    router.get("", move |req: &mut Request| -> IronResult<Response> {
-        let mut count: usize = 1;
-        let mut height: usize = 5;
-        let mut width: usize = 5;
-        match req.get_ref::<UrlEncodedQuery>() {
-            Ok(ref hashmap) => {
-                if hashmap.contains_key("count") && hashmap["count"].len() == 1 {
-                    match hashmap["count"][0].parse::<usize>() {
-                        Ok(val) => count = val,
-                        _ => {}
-                    }
-                }
+    for request in server.incoming_requests() {
+        let url = request.url().to_string();
+        let count = query_value(&url, "count").unwrap_or(1);
+        let height = query_value(&url, "height").unwrap_or(5);
+        let width = query_value(&url, "width").unwrap_or(5);
 
-                if hashmap.contains_key("height") && hashmap["height"].len() == 1 {
-                    match hashmap["height"][0].parse::<usize>() {
-                        Ok(val) => height = val,
-                        _ => {}
-                    }
-                }
-
-                if hashmap.contains_key("width") && hashmap["width"].len() == 1 {
-                    match hashmap["width"][0].parse::<usize>() {
-                        Ok(val) => width = val,
-                        _ => {}
-                    }
-                }
-            },
-            Err(ref e) => println!("{:?}", e)
-        };
-
+        let start = Instant::now();
         let mut res = String::new();
-
-        let start = PreciseTime::now();
         for _ in 0..count {
             let mut grid: Grid<BaseCell> = Grid::new(width, height);
             grid.generate_aldous_broder();
-
-            res += &grid.to_string()[..];
+            res += &grid.to_string();
             res += "\n";
         }
-        let end = PreciseTime::now();
+        let elapsed = start.elapsed().as_secs_f32().to_string();
 
-        let mut headers = Headers::new();
-        let diff = start.to(end);
-        let diff_string = format!("{}", diff.num_seconds() as f32 + diff.num_milliseconds() as f32 * 0.001 + diff.num_microseconds().unwrap() as f32 * 1e-6);
-        headers.set_raw("x-time-sec", vec![diff_string.into_bytes()]);
-
-        let mut response = Response::with((status::Ok, res));
-        response.headers = headers;
-        Ok(response)
-    }, "get");
-
-    let address = format!("0.0.0.0:{}", port);
-    match Iron::new(router).http(&address[..]) {
-        Ok(_res) => {
-            // println!("{:?}", res);
-        },
-        Err(res) => {
-            println!("{:?}", res);
-        }
+        let header = Header::from_bytes("x-time-sec", elapsed).expect("a valid header");
+        let _ = request.respond(Response::from_string(res).with_header(header));
     }
 }

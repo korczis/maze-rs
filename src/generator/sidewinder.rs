@@ -1,36 +1,33 @@
-extern crate rand;
+//! Sidewinder: rows of east-running passages, each run closed by one link south.
 
-use rand::Rng;
+use rand::seq::IndexedRandom;
+use rand::RngExt;
 
-use super::super::types::cell::Cell;
-use super::super::types::grid::Grid;
+use crate::types::cell::Cell;
+use crate::types::grid::{Coord, Grid};
 
 pub fn generate<T>(grid: &mut Grid<T>)
-    where T: Cell + Clone
+where
+    T: Cell + Clone,
 {
+    let mut rng = rand::rng();
     for y in 0..grid.y() {
-        let mut cells: Vec<T> = Vec::new();
+        let mut run: Vec<Coord> = Vec::new();
         for x in 0..grid.x() {
-            cells.push(grid.cells[x][y].clone());
+            run.push((x, y));
 
-            let at_eastern_boundary = x == grid.x() - 1;
-            let at_northern_boundary = y == grid.y() - 1;
+            let at_eastern_boundary = x + 1 == grid.x();
+            let at_southern_boundary = y + 1 == grid.y();
+            let close_out = at_eastern_boundary || (!at_southern_boundary && rng.random::<bool>());
 
-            let should_close_out = at_eastern_boundary || (!at_northern_boundary && rand::thread_rng().gen());
-
-            let mut should_clear = false;
-            if should_close_out {
-                let member = rand::thread_rng().choose(&cells).unwrap();
-                if y < (grid.y() - 1) {
-                    grid.link_indices(member.x(), member.y(), member.x(), member.y() + 1);
+            if close_out {
+                let &(mx, my) = run.choose(&mut rng).expect("a run holds the current cell");
+                if !at_southern_boundary {
+                    grid.link_indices(mx, my, mx, my + 1);
                 }
-                should_clear = true;
+                run.clear();
             } else {
                 grid.link_indices(x, y, x + 1, y);
-            }
-
-            if should_clear {
-                cells.clear();
             }
         }
     }
@@ -38,23 +35,14 @@ pub fn generate<T>(grid: &mut Grid<T>)
 
 #[cfg(test)]
 mod tests {
-    use super::super::super::types::cell::*;
-    use super::super::super::types::grid::Grid;
-    use test::Bencher;
+    use crate::generator::tests::assert_perfect;
+    use crate::types::cell::BaseCell;
+    use crate::types::grid::Grid;
 
-    #[bench]
-    fn bench_generate_10x10(b: &mut Bencher) {
-        b.iter(|| {
-            let mut grid: Grid<BaseCell> = Grid::new(10, 10);
-            super::generate(&mut grid);
-        });
-    }
-
-    #[bench]
-    fn bench_generate_100x100(b: &mut Bencher) {
-        b.iter(|| {
-            let mut grid: Grid<BaseCell> = Grid::new(100, 100);
-            super::generate(&mut grid);
-        });
+    #[test]
+    fn carves_a_perfect_maze() {
+        let mut grid: Grid<BaseCell> = Grid::new(10, 8);
+        super::generate(&mut grid);
+        assert_perfect(&grid);
     }
 }

@@ -1,44 +1,47 @@
-extern crate serde_json;
+use serde_json::{json, Value};
 
-use serde_json::Map;
+use crate::types::cell::Cell;
+use crate::types::grid::Grid;
 
-use super::super::types::cell::Cell;
-use super::super::types::grid::Grid;
+/// The maze as a JSON value: `{"links": [[[x1, y1], [x2, y2]], ...], "x": width, "y": height}`.
+/// Every passage appears once in each direction, in coordinate order.
+pub fn to_value<T>(grid: &Grid<T>) -> Value
+where
+    T: Cell + Clone,
+{
+    let links: Vec<[[usize; 2]; 2]> = grid
+        .links
+        .iter()
+        .flat_map(|(&(x1, y1), set)| set.iter().map(move |&(x2, y2)| [[x1, y1], [x2, y2]]))
+        .collect();
+
+    json!({
+        "x": grid.x(),
+        "y": grid.y(),
+        "links": links,
+    })
+}
 
 pub fn format<T>(grid: &Grid<T>) -> String
-    where T: Cell + Clone
+where
+    T: Cell + Clone,
 {
-    let mut map: Map<String, serde_json::Value> = Map::new();
-    let mut links: Vec<serde_json::value::Value> = Vec::new();
+    to_value(grid).to_string()
+}
 
-    for (k, set) in grid.links.iter() {
-        for v in set.iter() {
-            let mut first: Vec<serde_json::value::Value> = Vec::new();
-            first.push(serde_json::value::Value::U64(k.0 as u64));
-            first.push(serde_json::value::Value::U64(k.1 as u64));
+#[cfg(test)]
+mod tests {
+    use crate::types::cell::BaseCell;
+    use crate::types::grid::Grid;
 
-            let mut second: Vec<serde_json::value::Value> = Vec::new();
-            second.push(serde_json::value::Value::U64(v.0 as u64));
-            second.push(serde_json::value::Value::U64(v.1 as u64));
-
-            let mut tuple: Vec<serde_json::value::Value> = Vec::new();
-            tuple.push(serde_json::value::Value::Array(first));
-            tuple.push(serde_json::value::Value::Array(second));
-
-            links.push(serde_json::value::Value::Array(tuple));
-        }
-    }
-
-    map.insert("x".to_string(), serde_json::value::Value::U64(grid.x() as u64));
-    map.insert("y".to_string(), serde_json::value::Value::U64(grid.y() as u64));
-    map.insert("links".to_string(), serde_json::value::Value::Array(links));
-
-    match serde_json::to_string(&map) {
-        Ok(json) => {
-            return json;
-        },
-        Err(_) => {
-            return String::new()
-        }
+    #[test]
+    fn lists_every_link_in_both_directions() {
+        let mut grid: Grid<BaseCell> = Grid::new(2, 1);
+        grid.link_indices(0, 0, 1, 0);
+        assert_eq!(
+            super::format(&grid),
+            r#"{"links":[[[0,0],[1,0]],[[1,0],[0,0]]],"x":2,"y":1}"#
+        );
+        assert_eq!(grid.to_json(), super::format(&grid));
     }
 }
