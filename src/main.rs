@@ -3,7 +3,7 @@ use std::process::exit;
 use clap::{ArgAction, Parser, ValueEnum};
 
 use maze::distance;
-use maze::generator::Algorithm;
+use maze::generator::{rng_from_seed, Algorithm};
 use maze::types::cell::BaseCell;
 use maze::types::grid::Grid;
 use maze::web;
@@ -53,6 +53,11 @@ struct Args {
     #[arg(short = 'x', long, default_value_t = 5, value_parser = parse_dimension)]
     width: usize,
 
+    /// Seed of the random generator: the same seed, algorithm and size give the same maze
+    /// [default: random]
+    #[arg(long)]
+    seed: Option<u64>,
+
     /// Verbose mode (-v warn, -vv info, -vvv debug)
     #[arg(short, long, action = ArgAction::Count)]
     verbose: u8,
@@ -71,7 +76,9 @@ struct Args {
 }
 
 fn parse_color(s: &str) -> Result<[u8; 3], String> {
-    let [r, g, b, _] = csscolorparser::parse(s).map_err(|e| e.to_string())?.to_rgba8();
+    let [r, g, b, _] = csscolorparser::parse(s)
+        .map_err(|e| e.to_string())?
+        .to_rgba8();
     Ok([r, g, b])
 }
 
@@ -105,9 +112,14 @@ fn main() {
         exit(0);
     }
 
+    let seed = args.seed.unwrap_or_else(rand::random);
     let mut grid: Grid<BaseCell> = Grid::new(args.width, args.height);
-    log::info!("Generating maze using the {} algorithm", args.algorithm.name());
-    args.algorithm.generate(&mut grid);
+    log::info!(
+        "Generating maze using the {} algorithm, seed {}",
+        args.algorithm.name(),
+        seed
+    );
+    args.algorithm.generate(&mut grid, &mut rng_from_seed(seed));
 
     match args.format {
         Format::Ascii => grid.print_ascii(),

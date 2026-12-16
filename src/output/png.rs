@@ -47,12 +47,26 @@ where
 
             if !grid.is_linked_indices(x, y, x + 1, y) {
                 log::debug!("right wall: ({}, {})", x, y);
-                fill_rect(&mut img, (cx + 1) * step, cy * step, wall_size, step + wall_size, wall);
+                fill_rect(
+                    &mut img,
+                    (cx + 1) * step,
+                    cy * step,
+                    wall_size,
+                    step + wall_size,
+                    wall,
+                );
             }
 
             if !grid.is_linked_indices(x, y, x, y + 1) {
                 log::debug!("bottom wall: ({}, {})", x, y);
-                fill_rect(&mut img, cx * step, (cy + 1) * step, step + wall_size, wall_size, wall);
+                fill_rect(
+                    &mut img,
+                    cx * step,
+                    (cy + 1) * step,
+                    step + wall_size,
+                    wall_size,
+                    wall,
+                );
             }
         }
     }
@@ -97,15 +111,19 @@ mod tests {
         assert_eq!(*img.get_pixel(0, 3), Rgb(BLACK), "left border");
         assert_eq!(*img.get_pixel(3, 0), Rgb(BLACK), "top border");
         assert_eq!(*img.get_pixel(2, 3), Rgb(WHITE), "inside the first cell");
-        assert_eq!(*img.get_pixel(5, 3), Rgb(WHITE), "the passage between the cells");
+        assert_eq!(
+            *img.get_pixel(5, 3),
+            Rgb(WHITE),
+            "the passage between the cells"
+        );
         assert_eq!(*img.get_pixel(10, 3), Rgb(BLACK), "right border");
         assert_eq!(*img.get_pixel(5, 5), Rgb(BLACK), "bottom border");
     }
 
     #[test]
     fn writes_a_png_file() {
-        let mut grid: Grid<BaseCell> = Grid::new(3, 3);
-        grid.generate_binary();
+        let grid: Grid<BaseCell> =
+            crate::generator::generate_maze(crate::generator::Algorithm::Binary, 3, 3, 1);
         let dir = std::env::temp_dir().join(format!("maze-png-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("maze.png");

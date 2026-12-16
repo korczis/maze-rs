@@ -6,10 +6,10 @@ use crate::types::grid::{Coord, Grid};
 const EMPTY_CELL: &str = "   ";
 
 static ASCII_LOWER: [char; 62] = [
-    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',
-    'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R',
-    'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
+    'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', 'A', 'B',
+    'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U',
+    'V', 'W', 'X', 'Y', 'Z',
 ];
 
 #[derive(Debug, Clone, Copy)]
@@ -130,7 +130,10 @@ mod tests {
         assert!((0..2).all(|x| (0..2).all(|y| distances[x][y].is_path())));
 
         let ascii = distances.to_string();
-        assert!(ascii.contains(" 3 "), "the path shows each step's distance: {ascii}");
+        assert!(
+            ascii.contains(" 3 "),
+            "the path shows each step's distance: {ascii}"
+        );
     }
 
     #[test]

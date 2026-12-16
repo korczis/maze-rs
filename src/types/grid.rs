@@ -3,7 +3,7 @@ use std::fmt;
 use std::ops::{Index, IndexMut};
 use std::path::Path;
 
-use rand::RngExt;
+use rand::{Rng, RngExt};
 
 use super::cell::Cell;
 use crate::generator;
@@ -52,20 +52,20 @@ where
         println!("{}", self.to_json());
     }
 
-    pub fn generate_aldous_broder(&mut self) {
-        generator::aldous_broder::generate(self)
+    pub fn generate_aldous_broder<R: Rng + ?Sized>(&mut self, rng: &mut R) {
+        generator::aldous_broder::generate(self, rng)
     }
 
-    pub fn generate_binary(&mut self) {
-        generator::binary::generate(self)
+    pub fn generate_binary<R: Rng + ?Sized>(&mut self, rng: &mut R) {
+        generator::binary::generate(self, rng)
     }
 
-    pub fn generate_sidewinder(&mut self) {
-        generator::sidewinder::generate(self)
+    pub fn generate_sidewinder<R: Rng + ?Sized>(&mut self, rng: &mut R) {
+        generator::sidewinder::generate(self, rng)
     }
 
-    pub fn generate_wilson(&mut self) {
-        generator::wilson::generate(self)
+    pub fn generate_wilson<R: Rng + ?Sized>(&mut self, rng: &mut R) {
+        generator::wilson::generate(self, rng)
     }
 
     pub fn is_linked_indices(&self, x1: usize, y1: usize, x2: usize, y2: usize) -> bool {
@@ -129,8 +129,7 @@ where
     }
 
     /// A uniformly chosen cell. Panics on an empty grid.
-    pub fn random_cell(&self) -> T {
-        let mut rng = rand::rng();
+    pub fn random_cell<R: Rng + ?Sized>(&self, rng: &mut R) -> T {
         let x = rng.random_range(0..self.x);
         let y = rng.random_range(0..self.y);
 
@@ -271,8 +270,14 @@ mod tests {
 
         grid.unlink(&a, &b);
         assert!(!grid.is_linked(&a, &b) && !grid.is_linked(&b, &a));
-        assert!(!grid.links.contains_key(&(1, 0)), "an empty link set is removed");
-        assert!(grid.links.contains_key(&(0, 0)), "a non-empty link set stays");
+        assert!(
+            !grid.links.contains_key(&(1, 0)),
+            "an empty link set is removed"
+        );
+        assert!(
+            grid.links.contains_key(&(0, 0)),
+            "a non-empty link set stays"
+        );
 
         grid.unlink_pair(1, 1, 0, 0);
         assert_eq!(grid.links.len(), 2);
@@ -281,8 +286,9 @@ mod tests {
     #[test]
     fn random_cell_is_inside_the_grid() {
         let grid: Grid<BaseCell> = Grid::new(4, 3);
+        let mut rng = crate::generator::rng_from_seed(1);
         for _ in 0..50 {
-            let cell = grid.random_cell();
+            let cell = grid.random_cell(&mut rng);
             assert!(cell.x() < 4 && cell.y() < 3);
         }
     }

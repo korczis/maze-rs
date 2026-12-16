@@ -15,8 +15,16 @@ where
 
         for x in 0..grid.x() {
             top += &grid.cells[x][y].to_string();
-            top += if grid.is_linked_indices(x, y, x + 1, y) { " " } else { "|" };
-            bottom += if grid.is_linked_indices(x, y, x, y + 1) { "   +" } else { "---+" };
+            top += if grid.is_linked_indices(x, y, x + 1, y) {
+                " "
+            } else {
+                "|"
+            };
+            bottom += if grid.is_linked_indices(x, y, x, y + 1) {
+                "   +"
+            } else {
+                "---+"
+            };
         }
 
         res += &top;

@@ -3,10 +3,11 @@ use std::time::Instant;
 
 use tiny_http::{Header, Response, Server};
 
+use crate::generator::{rng_from_seed, Algorithm};
 use crate::types::cell::BaseCell;
 use crate::types::grid::Grid;
 
-fn query_value(url: &str, key: &str) -> Option<usize> {
+fn query_value<V: std::str::FromStr>(url: &str, key: &str) -> Option<V> {
     let (_, query) = url.split_once('?')?;
     query
         .split('&')
@@ -30,12 +31,14 @@ pub fn start_web(port: u16) {
         let count = query_value(&url, "count").unwrap_or(1);
         let height = query_value(&url, "height").unwrap_or(5);
         let width = query_value(&url, "width").unwrap_or(5);
+        let seed = query_value(&url, "seed").unwrap_or_else(rand::random);
+        let mut rng = rng_from_seed(seed);
 
         let start = Instant::now();
         let mut res = String::new();
         for _ in 0..count {
             let mut grid: Grid<BaseCell> = Grid::new(width, height);
-            grid.generate_aldous_broder();
+            Algorithm::AldousBroder.generate(&mut grid, &mut rng);
             res += &grid.to_string();
             res += "\n";
         }
