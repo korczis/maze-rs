@@ -1,0 +1,21 @@
+<!-- site-kit:doc
+  ui/head.html: the first tags of every page's <head>. Flowbite's dark-mode rule runs before the
+  first paint (localStorage 'color-theme', else the system's preference), so no page flashes
+  light. The SEO tags are not here: seo.mjs adds them to the built pages.
+  Slots:
+    {{stylesheet}}   the URL of the compiled stylesheet (ui/site.css through Tailwind)
+    {{theme_color}}  the browser UI colour, #rrggbb (the brand colour)
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="{{theme_color}}">
+<script>
+  // Flowbite's dark-mode rule, before the first paint: the remembered choice, else the system's.
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
+<link rel="stylesheet" href="{{stylesheet}}">

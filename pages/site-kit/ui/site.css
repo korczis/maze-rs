@@ -1,0 +1,80 @@
+/* site-kit ui/site.css: the stylesheet entry of a site on Tailwind CSS v4 + Flowbite 4.
+ *
+ * Copy it into the site (e.g. src/site.css), point the @source lines at the site's templates and
+ * compile it with the Tailwind CLI (`tailwindcss -i src/site.css -o <out>/site.css --minify`),
+ * with `flowbite` (^4) installed beside it. It gives every partial of ui/ what it uses:
+ * Flowbite's v4 semantic tokens (bg-neutral-primary*, text-heading, text-body, border-default*,
+ * rounded-base, bg-brand*, text-fg-brand), dark mode on the `dark` class of <html>, a 16 px base
+ * on every screen, and [x-cloak] for Alpine. */
+
+@import "tailwindcss" source(none);
+
+/* Flowbite v4's semantic design tokens, each with its dark value under .dark */
+@import "flowbite/src/themes/default";
+
+@plugin "flowbite/plugin";
+
+/* The markup Tailwind scans: the site's templates (edit), the kit's partials if they are read
+   from here at build time, and Flowbite's own components. */
+@source "./templates";
+@source "../node_modules/flowbite";
+
+/* Dark mode follows the `dark` class on <html>, set before the first paint (ui/head.html) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Tailwind v3 grays, whose contrast on the light and dark surfaces is measured (WCAG AA) */
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+}
+
+/* Brand text and subtle text on the dark surfaces keep WCAG AA (blue-400, gray-400) */
+.dark {
+  --color-fg-brand: var(--color-blue-400);
+  --color-body-subtle: var(--color-gray-400);
+}
+
+@layer base {
+  /* Mobile first: a 16 px base that a phone never scales down, and no page wider than its screen */
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-default, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Alpine: an element it has not set up yet is hidden, so nothing flashes */
+[x-cloak] {
+  display: none !important;
+}

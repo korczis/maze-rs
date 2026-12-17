@@ -6,3 +6,9 @@
 
 # Production check dependencies
 /test/production/node_modules/
+
+# The site build and its dependencies (pages/build.sh)
+/_site/
+/pages/node_modules/
+/pages/test-results/
+/pages/playwright-report/

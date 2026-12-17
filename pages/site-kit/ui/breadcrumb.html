@@ -1,0 +1,28 @@
+<!-- site-kit:doc
+  ui/breadcrumb.html: the Pro breadcrumb of a page below the landing, the visible twin of the
+  BreadcrumbList that seo.mjs derives from the same path. 44 px targets; it wraps on a phone.
+  Slots:
+    {{home}}       the landing's URL
+    {{home_text}}  the landing's name in the trail, e.g. the site's name
+    {{items}}      the ancestors: ui/breadcrumb-item.html once each, landing first, or ''
+    {{current}}    this page's short name (escaped)
+-->
+<nav class="mb-4 flex" aria-label="Breadcrumb">
+  <ol class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+    <li class="inline-flex items-center gap-1.5">
+      <a href="{{home}}" class="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-sm font-medium text-body hover:text-fg-brand">
+        <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10v10h4v-6h4v6h4V10"/>
+        </svg>
+        {{home_text}}
+      </a>
+    </li>
+    {{items}}
+    <li class="inline-flex min-w-0 items-center gap-1.5" aria-current="page">
+      <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+      </svg>
+      <span class="truncate text-sm font-medium text-body-subtle">{{current}}</span>
+    </li>
+  </ol>
+</nav>

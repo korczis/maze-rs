@@ -1,0 +1,3 @@
+# Partial Kit
+
+> The site's own llms.txt, which the kit keeps.

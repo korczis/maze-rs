@@ -1,0 +1,18 @@
+<!-- site-kit:doc
+  ui/theme-toggle.html: the dark-mode toggle, an Alpine button over $store.theme (ui/theme.mjs).
+  It flips html.dark and remembers the choice in localStorage 'color-theme', Flowbite's key, which
+  ui/head.html reads before the first paint. CSS picks the icon (dark:hidden), so nothing shifts
+  when Alpine starts. 44x44 px.
+  Slots:
+    {{label}}  its accessible name, e.g. "Dark mode"
+-->
+<button id="theme-toggle" type="button" x-data aria-pressed="false" :aria-pressed="String($store.theme.dark)" @click="$store.theme.toggle()" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+  <span class="sr-only">{{label}}</span>
+  <svg class="h-5 w-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+  </svg>
+  <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>

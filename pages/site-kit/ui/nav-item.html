@@ -1,0 +1,8 @@
+<!-- site-kit:doc
+  ui/nav-item.html: one link of the navbar's menu; a full-width 44 px row under md, inline from md.
+  Slots:
+    {{href}}     the link's URL
+    {{text}}     its text (escaped)
+    {{current}}  aria-current="page" on the page it names, else ''
+-->
+<li><a href="{{href}}" {{current}} class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">{{text}}</a></li>
