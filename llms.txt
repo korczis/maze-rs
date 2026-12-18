@@ -1,0 +1,15 @@
+# maze-rs
+
+> Perfect mazes carved in Rust, from a command line and a REST server, with the generators that carve them and one maze drawn in your browser.
+
+The page is composed by pages/compose.mjs from the crate's own sources: the generators from the doc of each src/generator/*.rs, the formats from src/output/*.rs. Usage, the seed and the REST API are in the README: https://github.com/korczis/maze-rs#readme
+
+## Pages
+
+- [maze-rs](https://korczis.github.io/maze-rs/): A 50 x 50 perfect maze drawn in the browser, and the Rust crate that carves it: Aldous-Broder, Binary tree, Sidewinder and Wilson's algorithm.
+
+## Optional
+
+- [Sitemap](https://korczis.github.io/maze-rs/sitemap.xml)
+
+Derived by site-kit from every page's title and description.

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://korczis.github.io/maze-rs/sitemap.xml

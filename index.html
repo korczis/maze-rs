@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<script>
+  // Flowbite's dark-mode rule, before the first paint: the remembered choice, else the system's.
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
+<link rel="stylesheet" href="assets/site.css">
+<title>maze-rs: perfect mazes carved in Rust</title>
+<meta name="description" content="A 50 x 50 perfect maze drawn in the browser, and the Rust crate that carves it: Aldous-Broder, Binary tree, Sidewinder and Wilson's algorithm.">
+<!-- site-kit:begin -->
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://korczis.github.io/maze-rs/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="maze-rs">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="maze-rs: perfect mazes carved in Rust">
+  <meta property="og:description" content="A 50 x 50 perfect maze drawn in the browser, and the Rust crate that carves it: Aldous-Broder, Binary tree, Sidewinder and Wilson's algorithm.">
+  <meta property="og:url" content="https://korczis.github.io/maze-rs/">
+  <meta property="og:image" content="https://korczis.github.io/maze-rs/og/index.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="maze-rs: perfect mazes carved in Rust, maze-rs">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="maze-rs: perfect mazes carved in Rust">
+  <meta name="twitter:description" content="A 50 x 50 perfect maze drawn in the browser, and the Rust crate that carves it: Aldous-Broder, Binary tree, Sidewinder and Wilson's algorithm.">
+  <meta name="twitter:image" content="https://korczis.github.io/maze-rs/og/index.png">
+  <meta name="twitter:image:alt" content="maze-rs: perfect mazes carved in Rust, maze-rs">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://korczis.github.io/maze-rs/#website","url":"https://korczis.github.io/maze-rs/","name":"maze-rs","description":"Perfect mazes carved in Rust, from a command line and a REST server, with the generators that carve them and one maze drawn in your browser.","inLanguage":"en"}]}</script>
+<!-- site-kit:end -->
+</head>
+<body class="bg-neutral-primary text-body antialiased">
+<a href="#main" class="sr-only z-50 rounded-base bg-brand font-medium text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:px-4 focus:py-3">Skip to the content</a>
+<header>
+  <nav class="fixed start-0 top-0 z-40 w-full border-b border-default bg-neutral-primary/90 backdrop-blur-md" aria-label="Main">
+    <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:px-6">
+      <a href="./" class="flex min-h-11 items-center gap-2.5 rounded-base focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white shadow-xs" aria-hidden="true">M</span>
+        <span class="text-xl font-bold tracking-tight text-heading">maze-rs</span>
+      </a>
+      <div class="flex items-center gap-1 md:order-2">
+        <button id="theme-toggle" type="button" x-data aria-pressed="false" :aria-pressed="String($store.theme.dark)" @click="$store.theme.toggle()" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+  <span class="sr-only">Dark mode</span>
+  <svg class="h-5 w-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+  </svg>
+  <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+        <a href="https://github.com/korczis/maze-rs" class="hidden min-h-11 items-center gap-2 rounded-base bg-brand px-4 text-base font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium sm:inline-flex">Source on GitHub</a>
+        <button data-collapse-toggle="site-menu" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary md:hidden" aria-controls="site-menu" aria-expanded="false">
+          <span class="sr-only">Open the main menu</span>
+          <svg class="h-6 w-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="site-menu" class="hidden w-full md:order-1 md:flex md:w-auto md:flex-1 md:items-center">
+        <ul class="flex flex-col gap-1 border-t border-default py-3 md:flex-row md:items-center md:gap-6 md:border-0 md:py-0">
+          <li><a href="#maze"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">The maze</a></li>
+<li><a href="#generators"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Generators</a></li>
+<li><a href="https://github.com/korczis/maze-rs#usage"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Usage</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="main" class="pt-16">
+  <section class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <h1 class="mb-4 max-w-3xl text-4xl font-extrabold tracking-tight text-heading md:text-5xl">maze-rs</h1>
+    <p class="mb-8 max-w-3xl text-lg text-body">Perfect mazes carved in Rust: 4 generators, ASCII, JSON and PNG output, a command line and a REST server. Below, one 50 x 50 maze from the generator, drawn in your browser.</p>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <a class="inline-flex min-h-11 items-center justify-center rounded-base bg-brand px-5 text-base font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium" href="#maze">See the maze</a>
+      <a class="inline-flex min-h-11 items-center justify-center rounded-base border border-default-medium bg-neutral-secondary-medium px-5 text-base font-medium text-heading shadow-xs hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary" href="https://github.com/korczis/maze-rs#usage">Run it yourself</a>
+    </div>
+  </section>
+  <section id="maze" class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16" aria-labelledby="maze-title">
+    <h2 id="maze-title" class="mb-4 text-3xl font-extrabold tracking-tight text-heading">The maze</h2>
+    <p class="mb-8 max-w-3xl text-lg text-body">2,500 cells and 2,499 passages: a spanning tree of the grid, so every cell is reachable from every other by exactly one path (cells - 1 passages). It is redrawn to fit your screen and follows the light and dark theme.</p>
+    <figure class="rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs">
+      <div class="mx-auto w-full max-w-3xl">
+        <canvas id="canvas" class="mx-auto block max-w-full text-heading" role="img" aria-label="A 50 by 50 maze: dark walls, light passages" width="50" height="50"></canvas>
+      </div>
+      <figcaption class="mt-4 text-base text-body">The maze as <code>maze --format json</code> writes it, in <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="js/maze.js">js/maze.js</a>.</figcaption>
+    </figure>
+  </section>
+  <section id="generators" class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16" aria-labelledby="generators-title">
+    <h2 id="generators-title" class="mb-4 text-3xl font-extrabold tracking-tight text-heading">Generators</h2>
+    <p class="mb-8 max-w-3xl text-lg text-body">Every generator carves a perfect maze from the seed it is given: the same seed, generator and size always carve the same maze.</p>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <li class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs">
+          <h3 class="mb-2 text-xl font-bold tracking-tight text-heading">Aldous-Broder</h3>
+          <p class="mb-4 flex-1 text-body">a random walk that links each cell the first time it is entered.</p>
+          <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="https://github.com/korczis/maze-rs/blob/master/src/generator/aldous_broder.rs">src/generator/aldous_broder.rs</a>
+        </li>
+        <li class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs">
+          <h3 class="mb-2 text-xl font-bold tracking-tight text-heading">Binary tree</h3>
+          <p class="mb-4 flex-1 text-body">every cell links east or south, chosen at random.</p>
+          <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="https://github.com/korczis/maze-rs/blob/master/src/generator/binary.rs">src/generator/binary.rs</a>
+        </li>
+        <li class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs">
+          <h3 class="mb-2 text-xl font-bold tracking-tight text-heading">Sidewinder</h3>
+          <p class="mb-4 flex-1 text-body">rows of east-running passages, each run closed by one link south.</p>
+          <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="https://github.com/korczis/maze-rs/blob/master/src/generator/sidewinder.rs">src/generator/sidewinder.rs</a>
+        </li>
+        <li class="flex h-full flex-col rounded-base border border-default bg-neutral-primary-soft p-6 shadow-xs">
+          <h3 class="mb-2 text-xl font-bold tracking-tight text-heading">Wilson's algorithm</h3>
+          <p class="mb-4 flex-1 text-body">loop-erased random walks from unvisited cells until they hit the maze.</p>
+          <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="https://github.com/korczis/maze-rs/blob/master/src/generator/wilson.rs">src/generator/wilson.rs</a>
+        </li>
+    </ul>
+  </section>
+</main>
+<footer class="border-t border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="max-w-sm">
+        <a href="./" class="inline-flex min-h-11 items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white" aria-hidden="true">M</span>
+          <span class="text-xl font-bold tracking-tight text-heading">maze-rs</span>
+        </a>
+        <p class="mt-4 text-base leading-7 text-body">Perfect mazes carved in Rust by 4 generators, written as ASCII, JSON and PNG, from a command line and a REST server.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-2">
+        <div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Site</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="#maze" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The maze</a></li>
+<li><a href="#generators" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Generators</a></li>
+<li><a href="sitemap.xml" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Sitemap</a></li>
+<li><a href="llms.txt" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">llms.txt</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Project</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="https://github.com/korczis/maze-rs" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Source</a></li>
+<li><a href="https://github.com/korczis/maze-rs#readme" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">README</a></li>
+<li><a href="https://github.com/korczis/maze-rs/issues" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Issues</a></li>
+<li><a href="https://github.com/korczis/maze-rs/actions" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">CI runs</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Generators</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="https://github.com/korczis/maze-rs/blob/master/src/generator/aldous_broder.rs" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Aldous-Broder</a></li>
+<li><a href="https://github.com/korczis/maze-rs/blob/master/src/generator/binary.rs" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Binary tree</a></li>
+<li><a href="https://github.com/korczis/maze-rs/blob/master/src/generator/sidewinder.rs" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Sidewinder</a></li>
+<li><a href="https://github.com/korczis/maze-rs/blob/master/src/generator/wilson.rs" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Wilson's algorithm</a></li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <hr class="my-8 border-default">
+    <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>MIT licence. Built from <a class="inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline" href="https://github.com/korczis/maze-rs/commit/ca7cec4040f0499d400caa3a62898c0b8d87b387">ca7cec4</a>.</p>
+      <p></p>
+    </div>
+  </div>
+</footer>
+<script defer src="js/maze.js"></script>
+<script defer src="assets/flowbite.min.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
