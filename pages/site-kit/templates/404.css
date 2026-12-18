@@ -1,0 +1,17 @@
+/* The 404 page's own look when the site names no stylesheet (config notFound.stylesheet): the
+   same layout as its Flowbite v4 classes, in plain CSS, light and dark. */
+:root { color-scheme: light dark; --bg: #ffffff; --heading: #111827; --body: #4b5563;
+  --brand: #1d4ed8; --line: #d1d5db; }
+.dark { --bg: #111827; --heading: #ffffff; --body: #d1d5db; --brand: #60a5fa; --line: #4b5563; }
+body { margin: 0; background: var(--bg); color: var(--body); font: 1rem/1.5 ui-sans-serif,
+  system-ui, -apple-system, "Segoe UI", sans-serif; }
+section > div { min-height: 70vh; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 4rem 1rem; text-align: center; }
+section p:first-child { margin: 0 0 1rem; font-size: 4.5rem; font-weight: 800; color: var(--brand); }
+h1 { margin: 0 0 1rem; font-size: 1.875rem; color: var(--heading); }
+section p { max-width: 36rem; margin: 0 0 2rem; font-size: 1.125rem; }
+section div div { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+section a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0 1.25rem;
+  border-radius: .5rem; font-weight: 500; text-decoration: none; }
+section a:first-child { background: #1d4ed8; color: #ffffff; }
+section a + a { border: 1px solid var(--line); color: var(--heading); }

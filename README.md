@@ -6,10 +6,23 @@ Maze for Programmers (Rust)
 [![pages](https://github.com/korczis/maze-rs/actions/workflows/pages.yml/badge.svg)](https://github.com/korczis/maze-rs/actions/workflows/pages.yml)
 [![rust](https://github.com/korczis/maze-rs/actions/workflows/rust.yml/badge.svg)](https://github.com/korczis/maze-rs/actions/workflows/rust.yml)
 
-The maze viewer in `html/` is live at https://korczis.github.io/maze-rs/. Every push to `master`
-publishes it (`.github/workflows/pages.yml`, with `revision.txt` naming the commit served), and the
-**Verify production** job then opens it in Chromium (`test/production/site.mjs`): the maze must be
-defined and drawn on the canvas, with no console error.
+The project page is live at https://korczis.github.io/maze-rs/: one maze from the generator, drawn
+to fit the screen in the light or dark theme, and the generators that carve mazes. It is built in
+`pages/` (`sh pages/build.sh` after `npm ci` there):
+
+- `pages/compose.mjs` composes the page from the site-kit partials (Flowbite 4 navbar, footer,
+  theme toggle on Alpine) and derives every fact from the crate: the generators and their
+  descriptions from the `//!` line of each `src/generator/*.rs`, the formats from
+  `src/output/*.rs`, the maze's size and passages from `pages/src/maze.js`.
+- The site-kit SEO step (`pages/site-kit/seo.mjs`) adds the canonical URL, OpenGraph and Twitter
+  tags with a card, JSON-LD, `sitemap.xml`, `robots.txt`, `llms.txt` and `404.html`; the gate
+  (`pages/site-kit/links.mjs`) refuses a broken link, fragment or SEO file.
+- Every pull request runs the unit tests (100 % of lines), the build and the Playwright suite
+  (`pages/e2e/`: 320, 390 and 1280 px, light and dark, axe WCAG 2.2 AA, every line of the
+  page's scripts). A push to `master` publishes that tested build (`.github/workflows/pages.yml`,
+  with `revision.txt` naming the commit served), and the **Verify production** job then opens it
+  in Chromium (`test/production/site.mjs`): the maze must be defined and drawn on the canvas,
+  with no console error.
 
 The crate is built, tested and linted on every pull request and every push to `master`
 (`.github/workflows/rust.yml`: `cargo build`, `cargo test`, `cargo clippy -- -D warnings` and

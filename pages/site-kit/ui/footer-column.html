@@ -1,0 +1,12 @@
+<!-- site-kit:doc
+  ui/footer-column.html: one column of the footer: a heading and its links.
+  Slots:
+    {{title}}  the column's heading (escaped)
+    {{links}}  ui/footer-link.html once per link
+-->
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">{{title}}</h2>
+  <ul class="space-y-1 text-body">
+    {{links}}
+  </ul>
+</div>

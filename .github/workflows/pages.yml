@@ -1,6 +1,11 @@
-# Publishes html/ to the gh-pages branch, which GitHub Pages serves (legacy source), and then checks
-# production in a real browser. Every push to master publishes; nothing is published by hand.
-#   publish              copies html/ with revision.txt, the commit it was built from
+# Builds the site in pages/, tests that build, and publishes that same build to the gh-pages branch,
+# which GitHub Pages serves (legacy source); then checks production in a real browser. Every pull
+# request runs the site job; every push to master also publishes. Nothing is published by hand.
+#   site                 the site-kit unit tests (100 % of lines), the build (pages/build.sh: the
+#                        page composed from the crate, Tailwind + Flowbite 4, Alpine, the site-kit
+#                        SEO step and link gate), Playwright on that build at 320, 390 and 1280 px,
+#                        light and dark, with axe WCAG 2.2 AA; revision.txt names the commit
+#   publish              needs site: pushes that tested build to gh-pages
 #   Verify production    waits until production serves that commit, then runs
 #                        test/production/site.mjs against it in Chromium
 name: pages
@@ -8,37 +13,99 @@ name: pages
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  site:
+    name: site build, unit tests, Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # pages/.tool-versions pins Node for the site, here and on every machine.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pages/.tool-versions
+          cache: npm
+          cache-dependency-path: pages/package-lock.json
+
+      # The lockfiles name the public registry only; a private mirror's host never ships.
+      - name: site packages, from the public registry only
+        working-directory: pages
+        run: |
+          if grep -hE '"resolved": ' package-lock.json ../test/production/package-lock.json \
+            | grep -vE '"https://registry\.(npmjs\.org|yarnpkg\.com)/' >/dev/null; then
+            echo "a lockfile resolves a package outside the public registry" >&2
+            exit 1
+          fi
+          npm ci --no-audit --no-fund --registry https://registry.npmjs.org
+
+      # rsvg-convert renders the OpenGraph cards as PNG, for the unit tests and the build alike
+      # (without it the PNG tests skip and the 100 % line gate refuses).
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: site-kit, compose, lockfile and server unit tests (100 % of lines)
+        working-directory: pages
+        run: npm test
+
+      - name: build (page, stylesheet, self-hosted scripts, SEO step, link gate)
+        env:
+          COMMIT: ${{ github.sha }}
+        run: sh pages/build.sh _site
+
+      - name: the page in Chromium at 320, 390 and 1280 px, light and dark, axe WCAG 2.2 AA
+        working-directory: pages
+        env:
+          SITE_DIR: ../_site
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+
+      # The commit this site is built from, so the production check (and korczis.github.io's
+      # daily Monitor) can tell which commit Pages serves.
+      - name: stamp the served commit
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
+          touch _site/.nojekyll
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          include-hidden-files: true
+          retention-days: 7
+
   publish:
+    needs: site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       page_url: ${{ steps.url.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: stage html/ with the served commit
-        run: |
-          mkdir _site
-          cp -R html/. _site/
-          touch _site/.nojekyll
-          echo "$GITHUB_SHA" > _site/revision.txt
+      # The tested build, byte for byte: the deploy builds nothing.
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
       - name: push gh-pages
         run: |
+          test "$(cat _site/revision.txt)" = "$GITHUB_SHA"
           cd _site
           git init -q -b gh-pages
           git add -A
           git -c user.name='github-actions[bot]' \
               -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -qm "deploy html ${GITHUB_SHA::7}"
+              commit -qm "deploy site ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
       - id: url
         env:
@@ -73,6 +140,6 @@ jobs:
         env:
           URL: ${{ needs.publish.outputs.page_url }}
         run: |
-          npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund --registry https://registry.npmjs.org
           npx playwright install --with-deps chromium
           node site.mjs "$URL"

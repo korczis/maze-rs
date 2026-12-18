@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Page not found · {{name}}</title>
+    <meta name="robots" content="noindex, follow">
+    <script>
+      if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+    {{stylesheet}}
+  </head>
+  <body class="bg-neutral-primary font-sans text-base text-body antialiased">
+    <main id="main">
+      <section class="bg-neutral-primary">
+        <div class="mx-auto flex min-h-[70vh] max-w-screen-xl flex-col items-center justify-center px-4 py-16 text-center lg:px-6">
+          <p class="mb-4 text-7xl font-extrabold tracking-tight text-fg-brand lg:text-9xl">404</p>
+          <h1 class="mb-4 text-3xl font-bold tracking-tight text-heading md:text-4xl">This page does not exist</h1>
+          <p class="mb-8 max-w-xl text-lg text-body">
+            The address may be old or mistyped. Every page of {{name}} is listed in its sitemap.
+          </p>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <a href="{{home}}" class="inline-flex min-h-11 items-center justify-center rounded-base bg-brand px-5 text-base font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">Back to {{name}}</a>
+            <a href="{{home}}sitemap.xml" class="inline-flex min-h-11 items-center justify-center rounded-base border border-default-medium bg-neutral-secondary-medium px-5 text-base font-medium text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">The sitemap</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

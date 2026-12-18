@@ -1,0 +1,11 @@
+<!-- site-kit:doc
+  ui/scripts.html: the end of <body>. Flowbite JS drives the navbar's collapse (and any other
+  data-* component); the module starts Alpine with the theme store (ui/app.js beside
+  alpine.esm.js and ui/theme.mjs, or the site's own bundle that calls boot() from ui/theme.mjs).
+  Self-host both files; never a CDN.
+  Slots:
+    {{flowbite_js}}  the URL of flowbite.min.js (node_modules/flowbite/dist/flowbite.min.js)
+    {{app_js}}       the URL of the module that boots Alpine (ui/app.js)
+-->
+<script defer src="{{flowbite_js}}"></script>
+<script type="module" src="{{app_js}}"></script>

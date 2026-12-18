@@ -1,0 +1,33 @@
+<!-- site-kit:doc
+  ui/footer.html: the Pro sitemap footer. The brand and one sentence, then link columns side by
+  side (two on a phone, three from sm), then the legal line. Every link is a 44 px target.
+  Slots:
+    {{home}}     the landing's URL
+    {{mark}}     the logo mark, as in the navbar
+    {{name}}     the site's name
+    {{about}}    one sentence on what the site is (escaped)
+    {{columns}}  ui/footer-column.html once per column, at least two
+    {{legal}}    the left of the bottom line: licence, copyright, the commit
+    {{credits}}  the right of the bottom line, or ''
+-->
+<footer class="border-t border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="max-w-sm">
+        <a href="{{home}}" class="inline-flex min-h-11 items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white" aria-hidden="true">{{mark}}</span>
+          <span class="text-xl font-bold tracking-tight text-heading">{{name}}</span>
+        </a>
+        <p class="mt-4 text-base leading-7 text-body">{{about}}</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-2">
+        {{columns}}
+      </div>
+    </div>
+    <hr class="my-8 border-default">
+    <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>{{legal}}</p>
+      <p>{{credits}}</p>
+    </div>
+  </div>
+</footer>

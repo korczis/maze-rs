@@ -1,0 +1,39 @@
+<!-- site-kit:doc
+  ui/navbar.html: the Pro marketing navbar. Fixed to the top, translucent over the page; under md
+  the menu collapses behind a 44 px button (Flowbite JS data-collapse-toggle), from md up the
+  links sit in one row. Every control is at least 44x44 px. Give <main> pt-16 so the fixed bar
+  covers nothing, and put the skip link (ui/skip-link.html) before it.
+  Slots:
+    {{home}}          the landing's URL
+    {{mark}}          one or two characters of the logo mark (or an <img> or <svg>)
+    {{name}}          the site's name
+    {{nav_items}}     the menu's items: ui/nav-item.html once per link
+    {{theme_toggle}}  ui/theme-toggle.html, or '' for a site without a dark mode
+    {{actions}}       buttons after the toggle (ui/nav-cta.html), or ''
+    {{menu_label}}    the menu button's accessible name, e.g. "Open the main menu"
+-->
+<header>
+  <nav class="fixed start-0 top-0 z-40 w-full border-b border-default bg-neutral-primary/90 backdrop-blur-md" aria-label="Main">
+    <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:px-6">
+      <a href="{{home}}" class="flex min-h-11 items-center gap-2.5 rounded-base focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white shadow-xs" aria-hidden="true">{{mark}}</span>
+        <span class="text-xl font-bold tracking-tight text-heading">{{name}}</span>
+      </a>
+      <div class="flex items-center gap-1 md:order-2">
+        {{theme_toggle}}
+        {{actions}}
+        <button data-collapse-toggle="site-menu" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary md:hidden" aria-controls="site-menu" aria-expanded="false">
+          <span class="sr-only">{{menu_label}}</span>
+          <svg class="h-6 w-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="site-menu" class="hidden w-full md:order-1 md:flex md:w-auto md:flex-1 md:items-center">
+        <ul class="flex flex-col gap-1 border-t border-default py-3 md:flex-row md:items-center md:gap-6 md:border-0 md:py-0">
+          {{nav_items}}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

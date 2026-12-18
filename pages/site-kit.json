@@ -1,0 +1,12 @@
+{
+  "site": "https://korczis.github.io/maze-rs/",
+  "name": "maze-rs",
+  "description": "Perfect mazes carved in Rust, from a command line and a REST server, with the generators that carve them and one maze drawn in your browser.",
+  "lang": "en",
+  "locale": "en_US",
+  "og": { "format": "auto", "dir": "og", "accent": "#1d4ed8" },
+  "notFound": { "stylesheet": "assets/site.css" },
+  "llms": {
+    "intro": "The page is composed by pages/compose.mjs from the crate's own sources: the generators from the doc of each src/generator/*.rs, the formats from src/output/*.rs. Usage, the seed and the REST API are in the README: https://github.com/korczis/maze-rs#readme"
+  }
+}
